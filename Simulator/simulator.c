@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <Windows.h>
-//구조체
+//변수
 typedef struct
 {
     int device_id;
@@ -12,6 +12,12 @@ typedef struct
     int run;
 
 } Device;
+
+//상태
+typedef enum
+{
+    NORMAL, WARNING, DANGER
+} Status;
 
 //초기화
 void init_device(Device *dev)
@@ -30,20 +36,75 @@ void update_device(Device* dev)
     dev->volt += (rand() % 3 - 1) / 10.0f;
     dev->curr += (rand() % 21 - 10) / 100.0f;
 }
+/*
+Temperature
+위험 : 0도 이하 또는 70도 이상
+경고 : 10도 이하 또는 50도 이상
+
+Voltage
+위험 : 10V 이하 또는 14V 이상
+경고 : 11V 이하 또는 13V 이상
+
+Current
+위험 : 0.5A 이하 또는 5A 이상
+경고 : 1A 이하 또는 3A 이상
+*/
+Status check_status(const Device* dev)
+{
+    //DANGER
+    if (dev->temp >= 70.0f || dev->temp <= 0.0f)
+        return DANGER;
+    if (dev->volt >= 14.0f || dev->volt <= 10.0f)
+        return DANGER;
+    if (dev->curr >= 5.00f || dev->curr <= 0.50f)
+        return DANGER;
+
+    //WARNING
+    if (dev->temp >= 50.0f || dev->temp <= 10.0f)
+        return WARNING;
+    if (dev->volt >= 13.0f || dev->volt <= 11.0f)
+        return WARNING;
+    if (dev->curr >= 3.00f || dev->curr <= 1.00f)
+        return WARNING;
+
+    //NORMAL
+    return NORMAL;
+}
+const char* status_string(Status status)
+{
+    switch (status)
+    {
+    case DANGER:
+        return "DANGER";
+    case WARNING:
+        return "WARNING";
+    case NORMAL:
+        return "NORMAL";
+    default:
+        return "ERROR";
+
+    }
+}
 
 int main(void)
 {
-    srand((unsigned int)time(NULL));
-
     Device device;
+    Status status;
 
     init_device(&device);
+
+    srand((unsigned int)time(NULL));
 
     while (device.run)
     {
         update_device(&device);
-        printf("Temperature: %3.1f C | Voltage: %3.1f V | Current: %3.2f A \n"
-            , device.temp, device.volt, device.curr);
+        status = check_status(&device);
+        if (status == DANGER)
+        {
+            device.run = 0;
+        }
+        printf("| Temperature: %3.1f C | Voltage: %3.1f V | Current: %3.2f A | Status: %-7s | \n"
+            , device.temp, device.volt, device.curr, status_string(status));
         Sleep(1000);
     }
     
