@@ -103,7 +103,7 @@ int main(void)
         {
             device.run = 0;
         }
-        printf("| Temperature: %3.1f C | Voltage: %3.1f V | Current: %3.2f A | Status: %-7s | \n"
+        printf("| Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
             , device.temp, device.volt, device.curr, status_string(status));
         Sleep(1000);
     }
