@@ -1,5 +1,5 @@
 #include <stdio.h>
-//구조체 정의
+//구조체
 typedef struct
 {
     int device_id;
@@ -16,7 +16,7 @@ void init_device(Device *dev)
     dev->device_id = 1;
     dev->temp = 30.0f;
     dev->volt = 12.0f;
-    dev->curr = 1.5;
+    dev->curr = 1.5f;
     dev->run = 1;
 }
 
