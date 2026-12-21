@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
+#include <Windows.h>
 //구조체
 typedef struct
 {
@@ -38,11 +38,14 @@ int main(void)
     Device device;
 
     init_device(&device);
-    update_device(&device);
-    
-    printf("T: %.1f\n", device.temp);
-    printf("V: %.1f\n", device.volt);
-    printf("C: %.2f\n", device.curr);
 
+    while (device.run)
+    {
+        update_device(&device);
+        printf("Temperature: %3.1f C | Voltage: %3.1f V | Current: %3.2f A \n"
+            , device.temp, device.volt, device.curr);
+        Sleep(1000);
+    }
+    
     return 0;
 }
