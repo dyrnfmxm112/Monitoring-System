@@ -16,7 +16,7 @@ typedef struct
 //상태
 typedef enum
 {
-    NORMAL, WARNING, DANGER
+	NORMAL, WARNING, DANGER, STOPPED
 } Status;
 
 //초기화
@@ -80,6 +80,8 @@ const char* status_string(Status status)
         return "WARNING";
     case NORMAL:
         return "NORMAL";
+    case STOPPED:
+        return "STOPPED";
     default:
         return "ERROR";
 
@@ -88,6 +90,13 @@ const char* status_string(Status status)
 
 int main(void)
 {
+    FILE* fp = NULL;
+	
+    if (fopen_s(&fp, "monitoring_log.log", "a") != 0)
+	{
+		printf("Failed to open log file.\n");
+		return 1;
+	}
     Device device[5];
     Status status;
     srand((unsigned int)time(NULL));
@@ -96,7 +105,7 @@ int main(void)
         init_device(&device[i],i+1);
     }
    
-    while (1)
+    while (device[0].run || device[1].run || device[2].run || device[3].run || device[4].run)
     {
         for (int i = 0; i < 5; i++)
         {
@@ -108,19 +117,26 @@ int main(void)
                 {
                     device[i].run = 0;
                 }
-                printf("| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
-                    , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
+              
             }
             else
             {
-                printf("| Device %d | Status: STOPPED | \n", device[i].device_id);
+				status = STOPPED;
             }
+            printf("| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+                , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
+
+			// 로그 파일에 기록
+			fprintf(fp, "| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+				, device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
 
           
         }
         printf("\n");
+        fflush(fp);
         Sleep(1000);
     }
-    
+
+    fclose(fp);
     return 0;
 }
