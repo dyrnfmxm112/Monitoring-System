@@ -107,6 +107,9 @@ int main(void)
    
     while (device[0].run || device[1].run || device[2].run || device[3].run || device[4].run)
     {
+        SYSTEMTIME st;
+		GetLocalTime(&st);
+
         for (int i = 0; i < 5; i++)
         {
             if (device[i].run)
@@ -123,11 +126,13 @@ int main(void)
             {
 				status = STOPPED;
             }
-            printf("| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+            printf("[%04d-%02d-%02d %02d:%02d:%02d.%03d] | Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+                , st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds
                 , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
 
 			// 로그 파일에 기록
-			fprintf(fp, "| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+			fprintf(fp, "[%04d-%02d-%02d %02d:%02d:%02d.%03d] | Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+				, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds
 				, device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
 
           
