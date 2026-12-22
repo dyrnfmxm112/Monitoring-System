@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Simulator/Simulator.vcxproj" />
+  <Project Path="Simulator/Simulator.vcxproj" Id="11dc6953-4fc5-4f7f-b9fa-6ecefc83f23a" />
 </Solution>

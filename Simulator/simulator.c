@@ -20,9 +20,9 @@ typedef enum
 } Status;
 
 //초기화
-void init_device(Device *dev)
+void init_device(Device *dev, int id)
 {
-    dev->device_id = 1;
+    dev->device_id = id;
     dev->temp = 30.0f;
     dev->volt = 12.0f;
     dev->curr = 1.50f;
@@ -88,23 +88,37 @@ const char* status_string(Status status)
 
 int main(void)
 {
-    Device device;
+    Device device[5];
     Status status;
-
-    init_device(&device);
-
     srand((unsigned int)time(NULL));
-
-    while (device.run)
+    for (int i = 0; i < 5; i++)
     {
-        update_device(&device);
-        status = check_status(&device);
-        if (status == DANGER)
+        init_device(&device[i],i+1);
+    }
+   
+    while (1)
+    {
+        for (int i = 0; i < 5; i++)
         {
-            device.run = 0;
+            if (device[i].run)
+            {
+                update_device(&device[i]);
+                status = check_status(&device[i]);
+                if (status == DANGER)
+                {
+                    device[i].run = 0;
+                }
+                printf("| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+                    , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
+            }
+            else
+            {
+                printf("| Device %d | Status: STOPPED | \n", device[i].device_id);
+            }
+
+          
         }
-        printf("| Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
-            , device.temp, device.volt, device.curr, status_string(status));
+        printf("\n");
         Sleep(1000);
     }
     
