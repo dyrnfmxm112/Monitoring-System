@@ -3,5 +3,6 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Monitor/Monitor.vcxproj" Id="fabb6d26-82fc-479a-9604-38ace3099b8f" />
   <Project Path="Simulator/Simulator.vcxproj" Id="11dc6953-4fc5-4f7f-b9fa-6ecefc83f23a" />
 </Solution>

@@ -1,7 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <ws2tcpip.h>
+#include <winsock2.h>
 #include <Windows.h>
+#pragma comment(lib, "ws2_32.lib")
+
 //변수
 typedef struct
 {
@@ -87,6 +91,38 @@ const char* status_string(Status status)
 
     }
 }
+//서버
+SOCKET init_server(void)
+{ 
+    WSADATA wsa;
+
+	int result = WSAStartup(MAKEWORD(2, 2), &wsa);
+
+	if (result != 0)
+	{
+		printf("WSAStartup failed: %d\n", result);
+		return INVALID_SOCKET;
+	}
+
+	SOCKET server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+
+	// 소켓 생성 오류 처리
+	if (server_socket == INVALID_SOCKET) 
+	{
+		printf("Socket creation failed: %d\n", WSAGetLastError());
+		WSACleanup();
+		return INVALID_SOCKET;
+	}
+    
+    
+	struct sockaddr_in server_addr = { 0 };
+
+	// 서버 주소 설정
+	server_addr.sin_family = AF_INET;
+	server_addr.sin_port = htons(12345);
+    server_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+}
+
 
 int main(void)
 {
