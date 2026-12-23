@@ -91,7 +91,7 @@ const char* status_string(Status status)
 
     }
 }
-//*****************************************서버********************************************//
+/*****************************************서버********************************************/
 SOCKET init_server(void)
 { 
     WSADATA wsa;
@@ -142,10 +142,30 @@ SOCKET init_server(void)
 
     return server_socket;
 }
-//*****************************************서버********************************************//
+/*****************************************서버********************************************/
 
 int main(void)
 {
+	/******************서버 초기화, 클라이언트 연결 대기********************/
+	SOCKET server_socket = init_server();
+	if (server_socket == INVALID_SOCKET)
+	{
+		return 1;
+	}
+	SOCKET client_socket = INVALID_SOCKET;
+	printf("Waiting for client connection...\n");
+
+	client_socket = accept(server_socket, NULL, NULL);
+	if (client_socket == INVALID_SOCKET)
+	{
+		printf("Client connection failed.\n");
+		closesocket(server_socket);
+		WSACleanup();
+		return 1;
+	}
+	printf("Client connected.\n");
+    /**********************************************************************/
+
     FILE* fp = NULL;
 	
     if (fopen_s(&fp, "monitoring_log.log", "a") != 0)
