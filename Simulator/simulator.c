@@ -142,7 +142,6 @@ SOCKET init_server(void)
 
     return server_socket;
 }
-/*****************************************서버********************************************/
 
 int main(void)
 {
@@ -165,24 +164,15 @@ int main(void)
 	}
 	printf("Client connected.\n");
 
-    //데이터 송신
-	char message[] = "Hello, client!";
-	int send_result = send(client_socket, message, sizeof(message), 0);
-	if (send_result == SOCKET_ERROR)
-	{
-		printf("Send failed: %d\n", WSAGetLastError());
-		closesocket(client_socket);
-		closesocket(server_socket);
-		WSACleanup();
-        return 1;
-	}
-    /***********************************************************************************/
 
     FILE* fp = NULL;
 	
     if (fopen_s(&fp, "monitoring_log.log", "a") != 0)
 	{
 		printf("Failed to open log file.\n");
+		closesocket(client_socket);
+		closesocket(server_socket);
+		WSACleanup();
 		return 1;
 	}
     Device device[5];
@@ -192,7 +182,8 @@ int main(void)
     {
         init_device(&device[i],i+1);
     }
-   
+	char message[1024];
+
     while (device[0].run || device[1].run || device[2].run || device[3].run || device[4].run)
     {
         SYSTEMTIME st;
@@ -214,10 +205,32 @@ int main(void)
             {
 				status = STOPPED;
             }
-            printf("[%04d-%02d-%02d %02d:%02d:%02d.%03d] | Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
-                , st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds
+			// 메시지 포맷팅
+            int length =
+            sprintf_s(message, sizeof(message), "| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
                 , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
 
+			if (length < 0)
+			{
+				printf("Error formatting message for device %d\n", device[i].device_id);
+				continue;
+			}
+			printf("%s", message);
+			fprintf(fp, "%s", message);
+			int send_result = send(client_socket, message, length, 0); // sizeof(message) 대신 length 
+
+			// 메시지 전송 오류 처리
+			if (send_result == SOCKET_ERROR)
+			{
+				printf("Failed to send message for device %d. Error: %d\n", device[i].device_id, WSAGetLastError());
+				fclose(fp);
+				closesocket(client_socket);
+				closesocket(server_socket);
+				WSACleanup();
+
+                return 1;
+
+			}
 			// 로그 파일에 기록
 			fprintf(fp, "[%04d-%02d-%02d %02d:%02d:%02d.%03d] | Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
 				, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds
@@ -231,5 +244,8 @@ int main(void)
     }
 
     fclose(fp);
+    closesocket(client_socket);
+    closesocket(server_socket);
+    WSACleanup();
     return 0;
 }
