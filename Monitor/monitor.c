@@ -41,4 +41,33 @@ int main(void)
 	}
 
 	printf("Connected to server.\n");
+
+	// 서버로부터 데이터 수신
+	char buffer[1024] = { 0 };
+
+	int recv_result = recv(client_socket, buffer, sizeof(buffer), 0);
+
+	if (recv_result == SOCKET_ERROR)
+	{
+		printf("Receive failed: %d\n", WSAGetLastError());
+		closesocket(client_socket);
+		WSACleanup();
+		return 1;
+	}
+	else if (recv_result == 0)
+	{
+		printf("Server closed the connection.\n");
+	}
+
+	// 수신된 데이터 출력 \0까지
+	else
+	{
+		buffer[recv_result] = '\0';
+		printf("Received message: %s\n", buffer);
+	}
+
+	closesocket(client_socket);
+	WSACleanup();
+	return 0;
+
 }
