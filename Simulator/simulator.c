@@ -240,6 +240,7 @@ int main(void)
         }
         printf("\n");
         fflush(fp);
+		send(client_socket, "\n", 1, 0); // 메시지 구분
         Sleep(1000);
     }
 
