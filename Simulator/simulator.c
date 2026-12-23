@@ -91,7 +91,7 @@ const char* status_string(Status status)
 
     }
 }
-//서버
+//*****************************************서버********************************************//
 SOCKET init_server(void)
 { 
     WSADATA wsa;
@@ -121,8 +121,28 @@ SOCKET init_server(void)
 	server_addr.sin_family = AF_INET;
 	server_addr.sin_port = htons(12345);
     server_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-}
 
+	if (bind(server_socket, (struct sockaddr*)&server_addr, sizeof(server_addr)) == SOCKET_ERROR)
+	{
+		printf("Bind failed: %d\n", WSAGetLastError());
+		closesocket(server_socket);
+		WSACleanup();
+		return INVALID_SOCKET;
+	}
+    // 연결 대기
+	if (listen(server_socket, SOMAXCONN) == SOCKET_ERROR)
+	{
+		printf("Listen failed: %d\n", WSAGetLastError());
+		closesocket(server_socket);
+		WSACleanup();
+		return INVALID_SOCKET;
+	}
+
+	printf("Server is listening...\n");
+
+    return server_socket;
+}
+//*****************************************서버********************************************//
 
 int main(void)
 {
