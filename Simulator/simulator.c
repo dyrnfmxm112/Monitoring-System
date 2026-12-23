@@ -164,7 +164,19 @@ int main(void)
 		return 1;
 	}
 	printf("Client connected.\n");
-    /**********************************************************************/
+
+    //데이터 송신
+	char message[] = "Hello, client!";
+	int send_result = send(client_socket, message, sizeof(message), 0);
+	if (send_result == SOCKET_ERROR)
+	{
+		printf("Send failed: %d\n", WSAGetLastError());
+		closesocket(client_socket);
+		closesocket(server_socket);
+		WSACleanup();
+        return 1;
+	}
+    /***********************************************************************************/
 
     FILE* fp = NULL;
 	
