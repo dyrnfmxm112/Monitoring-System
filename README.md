@@ -12,12 +12,12 @@ Monitor는 Simulator로부터 데이터를 수신하여 출력합니다.
 
 ## 2. 개발 환경
 
-개발 언어:	C
-운영체제:	Windows 11
-개발 도구:	Microsoft Visual Studio
-통신 방식:	TCP/IP (IPv4)
-네트워크 API:	WinSock 2.2
-버전 관리:	Git, GitHub
+- 개발 언어:	C
+- 운영체제:	Windows 11
+- 개발 도구:	Microsoft Visual Studio
+- 통신 방식:	TCP/IP (IPv4)
+- 네트워크 API:	WinSock 2.2
+- 버전 관리:	Git, GitHub
 
 ## 3. 전체 시스템 구성
 <img width="473" height="758" alt="image" src="https://github.com/user-attachments/assets/02634d64-13a9-4b46-8f3e-5b724267487f" />
