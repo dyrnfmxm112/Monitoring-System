@@ -141,7 +141,11 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="device.c" />
     <ClCompile Include="simulator.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="device.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
