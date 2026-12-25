@@ -7,6 +7,7 @@
 #pragma comment(lib, "ws2_32.lib")
 #include "device.h"
 #include "server.h"
+#include "log.h"
 
 int main(void)
 {
