@@ -21,10 +21,10 @@
     <ClCompile Include="device.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="server.c">
+    <ClCompile Include="log.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="log.c">
+    <ClCompile Include="server.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>

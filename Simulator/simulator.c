@@ -1,10 +1,10 @@
+#define WIN32_LEAN_AND_MEAN
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <ws2tcpip.h>
-#include <winsock2.h>
+#include <WinSock2.h>
 #include <Windows.h>
-#pragma comment(lib, "ws2_32.lib")
 #include "device.h"
 #include "server.h"
 #include "log.h"
@@ -30,17 +30,17 @@ int main(void)
 	}
 	printf("Client connected.\n");
 
+	// 로그 파일 열기
+    FILE* fp = open_log();
 
-    FILE* fp = NULL;
-	
-    if (fopen_s(&fp, "monitoring_log.log", "a") != 0)
-	{
-		printf("Failed to open log file.\n");
-		closesocket(client_socket);
-		closesocket(server_socket);
-		WSACleanup();
-		return 1;
-	}
+    if (fp == NULL)
+    {
+        closesocket(client_socket);
+        closesocket(server_socket);
+        WSACleanup();
+        return 1;
+    }
+
     Device device[5];
     Status status;
     srand((unsigned int)time(NULL));
@@ -82,7 +82,7 @@ int main(void)
 				continue;
 			}
 			printf("%s", message);
-			fprintf(fp, "%s", message);
+			
 			int send_result = send(client_socket, message, length, 0); // sizeof(message) 대신 length 
 
 			// 메시지 전송 오류 처리
@@ -97,10 +97,8 @@ int main(void)
                 return 1;
 
 			}
-			// 로그 파일에 기록
-			fprintf(fp, "[%04d-%02d-%02d %02d:%02d:%02d.%03d] | Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
-				, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds
-				, device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
+            // 로그 파일에 기록
+            write_log(fp, &device[i], status, &st);
 
           
         }

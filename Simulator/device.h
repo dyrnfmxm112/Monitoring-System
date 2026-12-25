@@ -1,4 +1,5 @@
 #pragma once
+
 // 장비 정보
 typedef struct
 {
