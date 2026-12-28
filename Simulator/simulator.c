@@ -86,7 +86,7 @@ int main(void)
             }
 			// 메시지 포맷팅
             int length =
-            sprintf_s(message, sizeof(message), "| Device %d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
+            sprintf_s(message, sizeof(message), "| Device %4d | Temperature: %5.1f C | Voltage: %5.1f V | Current: %5.2f A | Status: %-7s | \n"
                 , device[i].device_id, device[i].temp, device[i].volt, device[i].curr, status_string(status));
 
 			if (length < 0)
