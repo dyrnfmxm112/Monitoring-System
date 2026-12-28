@@ -20,3 +20,4 @@ void init_device(Device* dev, int id);
 void update_device(Device* dev);
 Status check_status(const Device* dev);
 const char* status_string(Status status);
+int is_device_running(const Device* dev, int device_count);

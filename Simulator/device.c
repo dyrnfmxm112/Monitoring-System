@@ -73,3 +73,14 @@ const char* status_string(Status status)
         return "ERROR";
     }
 }
+
+// 장비가 실행 중인지 확인
+int is_device_running(const Device* dev, int device_count)
+{
+	for (int i = 0; i < device_count; i++)
+	{
+		if (dev[i].run)
+			return 1; 
+	}
+	return 0;
+}

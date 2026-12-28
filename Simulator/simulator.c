@@ -11,6 +11,10 @@
 
 int main(void)
 {
+    int device_count;
+	printf("Enter the number of devices: ");
+    scanf_s("%d", &device_count);
+
 	/******************서버 초기화, 클라이언트 연결 대기********************/
 	SOCKET server_socket = init_server();
 	if (server_socket == INVALID_SOCKET)
@@ -41,21 +45,30 @@ int main(void)
         return 1;
     }
 
-    Device device[5];
+	Device* device = (Device*)malloc(sizeof(Device) * device_count);
+	if (device == NULL)
+	{
+		printf("Memory allocation failed for devices.\n");
+		fclose(fp);
+		closesocket(client_socket);
+		closesocket(server_socket);
+		WSACleanup();
+		return 1;
+	}
     Status status;
     srand((unsigned int)time(NULL));
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < device_count; i++)
     {
         init_device(&device[i],i+1);
     }
 	char message[1024];
 
-    while (device[0].run || device[1].run || device[2].run || device[3].run || device[4].run)
+    while (is_device_running(device, device_count))
     {
         SYSTEMTIME st;
 		GetLocalTime(&st);
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < device_count; i++)
         {
             if (device[i].run)
             {
@@ -89,6 +102,7 @@ int main(void)
 			if (send_result == SOCKET_ERROR)
 			{
 				printf("Failed to send message for device %d. Error: %d\n", device[i].device_id, WSAGetLastError());
+				free(device);
 				fclose(fp);
 				closesocket(client_socket);
 				closesocket(server_socket);
@@ -108,6 +122,7 @@ int main(void)
         Sleep(1000);
     }
 
+	free(device);
     fclose(fp);
     closesocket(client_socket);
     closesocket(server_socket);
